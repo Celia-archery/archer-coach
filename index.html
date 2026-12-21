@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGA Archery Coach</title>
+<meta name="claude:search" content="A phone app for archers that tracks practice and competition scores on bullseye and African animal targets. Up to five archers per phone mark their aiming spots, type in their arrow scores, log how they feel and the weather, and see their progress and badges. Similar to an archery scorecard and training diary.">
+<meta name="theme-color" content="#2b1a0d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2ea,#14100b);--card:light-dark(#fff,#211a13);--ink:light-dark(#1f170f,#f4ece1);--mute:light-dark(#6f6255,#b3a594);--line:light-dark(#e6dccd,#3a2f24);--soft:light-dark(#fff4d6,#3a2e10);--earth:#2b1a0d;--gold:#f5b800;--red:#d9262e;--blue:#1d7fd8;--aim:#00b8e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--aim);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--earth);color:#fff;padding:16px 16px 18px}
+header .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header svg{flex:none}
+header h1{font-size:22px}
+header .who{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:22px;min-height:44px;padding:6px 14px;font-weight:600;font-size:15px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p{margin:2px 0 0;color:#e9d9c2;font-size:13px}
+#note{max-width:640px;margin:0 auto;padding:0 16px}
+#note div{margin-top:10px;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
+</style>
+<header><div class="in">
+<svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#fff"/><circle cx="22" cy="22" r="17" fill="#111"/><circle cx="22" cy="22" r="13" fill="#1d7fd8"/><circle cx="22" cy="22" r="9" fill="#d9262e"/><circle cx="22" cy="22" r="5" fill="#f5b800"/></svg>
+<div><h1>AGA Archery Coach</h1><p>Practise · track · improve</p></div>
+<button class="who" id="who" data-nav="profiles">Archers</button>
+</div></header>
+<div id="note"></div>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:20px;margin-bottom:10px}
+.card h3{font-size:16px;margin:16px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:600 28px/1.1 Outfit,sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.btn{min-height:48px;border-radius:12px;border:0;padding:10px 16px;font-weight:600;background:var(--red);color:#fff}
+.btn.alt{background:var(--earth);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;font-size:15px}
+.chip.on{background:var(--earth);border-color:var(--earth);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.on{background:var(--gold);border-color:var(--gold);color:#1f170f}}
+:root[data-theme=dark] .chip.on{background:var(--gold);border-color:var(--gold);color:#1f170f}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.li{all:unset;display:flex;justify-content:space-between;gap:10px;width:100%;cursor:pointer;align-items:center}
+.li:focus-visible{outline:3px solid var(--aim)}
+.big{font:600 22px Outfit,sans-serif;white-space:nowrap}
+.tip{background:var(--earth);color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.tip b{color:var(--gold);font-family:Outfit,sans-serif;font-size:14px}
+.tip p{margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:20px;padding:6px 12px;font-size:14px;margin:0 6px 6px 0}
+.badge i{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.tgt{border-radius:12px;overflow:hidden;background:#ddd}
+.tgt svg{display:block;width:100%;height:auto}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.thumb{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:var(--card);font-size:14px;font-weight:600}
+.thumb img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.thumb span{display:block;padding:6px 2px}
+.thumb.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.arrows{display:flex;gap:6px;margin:12px 0}
+.arw{flex:1;min-height:52px;border-radius:12px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font:600 22px Outfit,sans-serif;background:var(--card)}
+.arw.f{border-style:solid;background:var(--bg)}
+.arw.bad{border-color:var(--red);color:var(--red)}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.keys button{min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:18px}
+.sheet{background:var(--soft);border-radius:12px;padding:12px;margin-top:10px}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{height:14px;border-radius:7px;background:var(--bg);overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--red);border-radius:7px}
+textarea,input[type=text]{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
+input.scores{font:600 26px Outfit,sans-serif;letter-spacing:.04em;text-align:center}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.45}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--card);width:100%;text-align:left;min-height:52px}
+.slot.done{background:var(--bg)}
+.slot .s{font:600 20px Outfit,sans-serif}
+.back{background:none;border:0;padding:8px 0;color:var(--mute);font-weight:600;min-height:44px}
+.rank{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 8px;border-top:1px solid var(--line)}
+.rank:first-of-type{border-top:0}
+.rank.me{background:var(--soft);border-radius:10px}
+.rank b{font-family:Outfit,sans-serif;font-size:18px}
+.prof{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.prof:first-child{border-top:0}
+.dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:600 18px Outfit,sans-serif;flex:none}
+</style>
+<main id="app"><p class="mute">Loading…</p></main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px;width:100%}
+nav button{background:none;border:0;min-height:64px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button.on{color:var(--red)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+</style>
+<nav><div class="in">
+<button data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</button>
+<button data-nav="score"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Score</button>
+<button data-nav="aims"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>Aim spots</button>
+<button data-nav="progress"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Progress</button>
+<button data-nav="board"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Month</button>
+</div></nav>
+
+<script>
+{
+const ANIMALS={warthog:{n:'Warthog',w:760,h:735},bushpig:{n:'Bushpig',w:760,h:694},porcupine:{n:'Porcupine',w:760,h:742},duiker:{n:'Duiker',w:760,h:788},baboon:{n:'Baboon',w:760,h:745},hyena:{n:'Hyena',w:760,h:793}};
+const AKEYS=Object.keys(ANIMALS);
+const DISTS=[10,11,12,13,14,15];
+const COLORS=['#d9262e','#1d7fd8','#2f8f4e','#8a4bd6','#c76a00'];
+const MAXP=5;
+const STEPS=[
+['Step 1 · Stance','Stand with one foot on each side of the shooting line, feet shoulder-width apart, weight balanced.'],
+['Step 2 · Nock','Clip the arrow onto the string under the nock locator, with the odd-coloured fletch facing away from the bow.'],
+['Step 3 · Set hands','Bow hand relaxed, like a "peace sign" grip. Draw hand: one finger above the arrow and two below.'],
+['Step 4 · Pre-draw','Raise the bow with your bow arm straight but not locked, head turned to look at the target.'],
+['Step 5 · Draw','Pull the string back smoothly using your back muscles, keeping your elbow at arrow height.'],
+['Step 6 · Anchor','Bring the string to the same anchor spot every time: index finger at the corner of your mouth.'],
+['Step 7 · Aim','Put your aiming spot on the point of the arrow and hold steady. Check your spots in the Aim spots tab.'],
+['Step 8 · Shot set-up','Keep pulling with your back as you aim, so your shoulders stay strong and together.'],
+['Step 9 · Release','Relax your fingers so the string slips away. Do not pluck or open your hand.'],
+['Step 10 · Follow-through','Keep your bow arm up and your draw hand moving back until the arrow hits.'],
+['Step 11 · Reflect','Think about each shot: what felt good, and what will you change on the next arrow?']];
+const FEEL=['Happy','Calm','Confident','Excited','Nervous','Tired','Sad','Frustrated','Angry','Low / depressed'];
+const GOODF=['Happy','Calm','Confident','Excited'];
+const WEATHER=['Hot','Warm','Cold','Windy','Still','Sunny','Cloudy','Rain','Indoors'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const monthOf=ds=>ds.slice(0,7);
+const nice=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- storage: everything stays on this phone ---------- */
+const KEY='aga-coach-v1';
+let DB={profiles:[],active:null,data:{}};
+let canStore=true;
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.profiles)DB=d}catch(e){canStore=false}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){canStore=false;note('This browser is not letting the app save. Your scores will be lost when you close it.')}}
+const P=()=>DB.profiles.find(p=>p.id===DB.active);
+const D=()=>{const p=P();if(!p)return{sessions:[],aims:{}};return DB.data[p.id]||(DB.data[p.id]={sessions:[],aims:{}})};
+function saveSession(s){const d=D();const i=d.sessions.findIndex(x=>x.id===s.id);i<0?d.sessions.push(clone(s)):d.sessions[i]=clone(s);persist()}
+function note(t,ms){$('#note').innerHTML=t?'<div role="status">'+esc(t)+'</div>':'';if(ms)setTimeout(()=>{if($('#note').textContent===t)note('')},ms)}
+
+/* ---------- maths ---------- */
+const rTotal=r=>r.ar.reduce((t,a)=>t+a,0);
+const sArrows=s=>s.rounds.reduce((t,r)=>t+r.ar.length,0);
+const counted=s=>s.rounds.filter(r=>!r.wu);
+const sTotal=s=>counted(s).reduce((t,r)=>t+rTotal(r),0);
+const sMax=s=>counted(s).length*50;
+const avgRound=list=>{let a=0,t=0;for(const s of list)for(const r of s.rounds){if(r.wu)continue;a+=r.ar.length;t+=rTotal(r)}return a?t/a*5:null};
+const fmt1=v=>v==null?'–':v.toFixed(1);
+const sessions=(pid)=>[...(pid?(DB.data[pid]?.sessions||[]):D().sessions)].sort((a,b)=>(b.date+b.t).localeCompare(a.date+a.t));
+function streak(pid){const days=new Set(sessions(pid).filter(s=>sArrows(s)).map(s=>s.date));let n=0;const d=new Date();if(!days.has(today()))d.setDate(d.getDate()-1);while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+function monthStats(pid,m=monthOf(today())){const ss=sessions(pid).filter(s=>s.kind==='practice'&&monthOf(s.date)===m&&sArrows(s));return{n:ss.length,arrows:ss.reduce((t,s)=>t+sArrows(s),0),avg:avgRound(ss)}}
+const aimKey=r=>r.k==='b'?'b'+r.d:r.an+'-'+r.d+'-'+r.f;
+const rLabel=r=>r.k==='b'?'Bullseye '+r.d+' m':(r.an?ANIMALS[r.an].n+' '+r.d+' m, facing '+(r.f==='R'?'right':'left'):'Animal at '+r.d+' m');
+const valid=r=>r.k==='b'?[0,1,2,3,4,5,6,7,8,9,10]:[0,7,8,9,10];
+
+/* ---------- target drawing ---------- */
+function tSpec(r){if(r.k==='b')return{k:'b',w:100,h:100};const A=ANIMALS[r.an];return{k:'a',an:r.an,f:r.f,w:A.w,h:A.h}}
+function bullSVG(){const col=['#fff','#fff','#111','#111','#1d7fd8','#1d7fd8','#d9262e','#d9262e','#f5b800','#f5b800'];let s='<rect width="100" height="100" fill="#f1ede6"/>';
+ for(let i=1;i<=10;i++)s+=`<circle cx="50" cy="50" r="${(11-i)*4}" fill="${col[i-1]}" stroke="${i===3||i===4?'#fff':'#222'}" stroke-width="0.25"/>`;
+ return s+'<path d="M49 50h2M50 49v2" stroke="#222" stroke-width="0.3"/>'}
+function targetHTML(r,aim,id){const sp=tSpec(r);const u=sp.k==='b'?1:7.5;
+ let s=sp.k==='b'?bullSVG():`<g ${sp.f==='R'?`transform="translate(${sp.w},0) scale(-1,1)"`:''}><image href="img/${sp.an}.jpg" width="${sp.w}" height="${sp.h}"/></g>`;
+ if(aim){const x=aim.x*sp.w,y=aim.y*sp.h,R=2.6*u;s+=`<g stroke="#00e1ff" stroke-width="${0.8*u}" fill="none"><circle cx="${x}" cy="${y}" r="${R}"/><path d="M${x-R*1.8} ${y}h${R}M${x+R*.8} ${y}h${R}M${x} ${y-R*1.8}v${R}M${x} ${y+R*.8}v${R}"/></g><g stroke="#000" stroke-width="${0.25*u}" fill="none" opacity=".6"><circle cx="${x}" cy="${y}" r="${R+0.5*u}"/></g><circle cx="${x}" cy="${y}" r="${0.55*u}" fill="#00e1ff"/>`}
+ return `<div class="tgt"><svg ${id?`id="${id}"`:''} viewBox="0 0 ${sp.w} ${sp.h}" role="img" aria-label="${esc(rLabel(r))}${aim?' with your aiming spot':''}">${s}</svg></div>`}
+function svgPoint(svg,ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+
+/* ---------- views ---------- */
+let V={view:'home'};
+function render(){const p=P();$('#who').textContent=p?p.name:'Add archer';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===(V.view==='detail'?'progress':V.view)));
+ if(!p&&V.view!=='profiles')V={view:'profiles'};
+ const f={home:vHome,score:vScore,aims:vAims,progress:vProgress,board:vBoard,detail:vDetail,profiles:vProfiles,finish:vFinish}[V.view]||vHome;
+ $('#app').innerHTML=f();const a=afterFns;afterFns=[];a.forEach(fn=>fn())}
+let afterFns=[];
+
+/* ----- profiles ----- */
+function vProfiles(){const ps=DB.profiles;
+ return `<div class="card"><h2>${ps.length?'Who is shooting?':'Welcome!'}</h2><p class="mute">${ps.length?'Tap your name. ':'Add the first archer to get started. '}Up to ${MAXP} archers can share this phone, and each has their own scores, aim spots and check-ins.</p>
+ ${ps.map(p=>`<div class="prof"><span class="dot" style="background:${p.color}">${esc(p.name.slice(0,1).toUpperCase())}</span><span style="flex:1"><strong>${esc(p.name)}</strong><br><span class="mute">${sessions(p.id).length} sessions</span></span>${p.id===DB.active?'<span class="mute">Active</span>':`<button class="btn alt" data-usep="${p.id}">Use</button>`}</div>`).join('')}
+ ${ps.length<MAXP?`<h3>Add an archer</h3><div class="row" style="flex-wrap:nowrap"><input type="text" id="pname" placeholder="First name" maxlength="24" autocomplete="off"><button class="btn" data-addp>Add</button></div>`:`<p class="mute">This phone has the maximum of ${MAXP} archers.</p>`}</div>
+ ${ps.length?`<div class="card"><h2>Manage</h2>
+ ${ps.map(p=>`<div class="prof"><span style="flex:1">${esc(p.name)}</span><button class="btn ghost" data-renp="${p.id}">Rename</button><button class="btn ghost" data-delp="${p.id}">Remove</button></div>`).join('')}
+ ${V.delp?`<div class="sheet"><strong>Remove ${esc(DB.profiles.find(p=>p.id===V.delp)?.name)} and all their scores from this phone?</strong> This can't be undone, so make a backup first if unsure.<div class="grid2" style="margin-top:8px"><button class="btn" data-delpyes>Remove</button><button class="btn ghost" data-delpno>Keep</button></div></div>`:''}
+ ${V.renp?`<div class="sheet"><strong>New name</strong><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="text" id="rname" maxlength="24" value="${esc(DB.profiles.find(p=>p.id===V.renp)?.name)}"><button class="btn" data-renpyes>Save</button></div></div>`:''}
+ </div>
+ <div class="card"><h2>Backup</h2><p class="mute">Scores are saved on this phone only. Download a backup now and then, and keep it safe (for example, email it to yourself). You can restore it on a new phone.</p>
+ <div class="grid2"><button class="btn alt" data-backup>Download backup</button><label class="btn ghost" style="display:flex;align-items:center;justify-content:center">Restore backup<input type="file" id="restore" accept=".json,application/json" hidden></label></div></div>`:''}`}
+
+/* ----- home ----- */
+function badges(){const all=sessions();const out=[];const ms=monthStats();const rounds=all.flatMap(s=>counted(s).filter(r=>r.ar.length===5));
+ if(all.some(s=>sArrows(s)))out.push('First session done');
+ if(ms.arrows>=100)out.push('100 arrows this month');if(ms.arrows>=500)out.push('500 arrows this month');
+ if(ms.n>=8)out.push('8 practices this month');
+ const st=streak();if(st>=3)out.push(st+'-day streak');
+ if(rounds.some(r=>r.k==='b'&&rTotal(r)>=40))out.push('40+ bullseye round');
+ if(rounds.some(r=>r.k==='b'&&rTotal(r)===50))out.push('Perfect 50!');
+ if(rounds.some(r=>r.k==='a'&&rTotal(r)>=45))out.push('45+ on an animal');
+ if(new Set(rounds.filter(r=>r.k==='a').map(r=>r.an)).size===6)out.push('Shot all six animals');
+ if(all.some(s=>s.kind==='comp'&&sArrows(s)))out.push('Competition logged');
+ const aims=Object.keys(D().aims).length;if(aims>=10)out.push(aims+' aim spots marked');
+ return out}
+function vHome(){const all=sessions();const ms=monthStats();const st=streak();const step=STEPS[new Date().getDate()%STEPS.length];const b=badges();const open=all.find(s=>!s.done);
+ return `${open?`<div class="card"><h2>Carry on where you left off</h2><p class="mute">${esc(open.kind==='comp'?open.title||'Competition':'Practice')} · ${nice(open.date)}</p><button class="btn wide" data-open="${open.id}">Continue scoring</button></div>`:''}
+ <div class="card"><h2>${esc(P().name)}'s practice this month</h2>
+ <div class="stats"><div class="stat"><b>${ms.n}</b><span>sessions</span></div><div class="stat"><b>${ms.arrows}</b><span>arrows shot</span></div><div class="stat"><b>${fmt1(ms.avg)}</b><span>avg round /50</span></div></div>
+ <p class="mute" style="margin:10px 0 0">${st>1?`You're on a ${st}-day streak. Keep it going!`:'Every arrow you shoot makes you better. Practice today!'}</p></div>
+ <div class="grid2" style="margin-bottom:14px"><button class="btn" data-new="practice">Start practice</button><button class="btn alt" data-new="comp">Log competition</button></div>
+ <div class="tip"><b>${esc(step[0])}</b><p>${esc(step[1])}</p></div>
+ <div class="card"><h2>Badges</h2>${b.length?b.map(x=>`<span class="badge"><i></i>${esc(x)}</span>`).join(''):'<p class="mute">Shoot your first session to earn your first badge.</p>'}</div>
+ ${all.length?`<div class="card"><h2>Recent sessions</h2><ul class="list">${all.slice(0,4).map(sessLi).join('')}</ul></div>`:''}`}
+function sessLi(s){return `<li><button class="li" data-detail="${s.id}"><span><strong>${esc(s.kind==='comp'?(s.title||'Competition'):'Practice')}</strong>${s.done?'':' <span class="mute">(unfinished)</span>'}<br><span class="mute">${nice(s.date)} · ${sArrows(s)} arrows</span></span><span class="big">${sTotal(s)}${s.kind==='comp'?`<span class="mute">/${sMax(s)}</span>`:''}</span></button></li>`}
+
+/* ----- scoring ----- */
+function newSession(kind){V={view:'score',s:{id:newId(),date:today(),t:new Date().toTimeString().slice(0,5),kind,title:'',animals:false,cond:{energy:0,sleep:'',breakfast:'',water:'',pain:'',ill:'',weather:[],feel:[],note:''},rounds:[],done:false,step:'check'}};render();scrollTo(0,0)}
+function vScore(){const s=V.s;if(!s)return vScoreStart();if(s.step==='check')return vCheck(s);if(V.edit)return vRound(s);if(V.pick)return vPick();return vSession(s)}
+function vScoreStart(){const open=sessions().find(s=>!s.done);return `<div class="card"><h2>Score a session</h2><p class="mute">Each session starts with a quick check-in on how you feel and the weather, so you can see what helps you shoot your best.</p>
+ <div class="grid2"><button class="btn" data-new="practice">Practice</button><button class="btn alt" data-new="comp">Competition</button></div></div>
+ ${open?`<div class="card"><h2>Unfinished</h2><ul class="list">${sessLi(open)}</ul><button class="btn ghost wide" data-open="${open.id}">Continue it</button></div>`:''}`}
+function chips(name,opts,sel,multi){return `<div class="row">${opts.map(o=>{const on=multi?sel.includes(o):String(sel)===o;return `<button class="chip${on?' on':''}" data-chip="${name}" data-v="${esc(o)}" data-m="${multi?1:0}" aria-pressed="${on}">${esc(o)}</button>`}).join('')}</div>`}
+function vCheck(s){const c=s.cond;const low=c.feel.some(f=>['Sad','Low / depressed','Angry','Frustrated'].includes(f));
+ return `<button class="back" data-home>‹ Cancel</button>
+ <div class="card"><h2>${s.kind==='comp'?'Competition':'Practice'} check-in</h2><p class="mute">Your check-ins stay in your own profile.</p>
+ ${s.kind==='comp'?`<h3>Competition name</h3><input type="text" id="ctitle" value="${esc(s.title)}" placeholder="e.g. AGA Botswana Open"><h3>Is there an animal round?</h3>${chips('animals',['No','Yes'],s.animals?'Yes':'No')}`:''}
+ <h3>Energy</h3>${chips('energy',['1','2','3','4','5'],c.energy)}<p class="mute" style="margin:4px 0 0">1 = very tired · 5 = full of energy</p>
+ <h3>How did you sleep?</h3>${chips('sleep',['Badly','OK','Well'],c.sleep)}
+ <h3>Did you eat breakfast?</h3>${chips('breakfast',['Yes','No'],c.breakfast)}
+ <h3>Have you drunk water today?</h3>${chips('water',['Yes','No'],c.water)}
+ <h3>Any pain or injury?</h3>${chips('pain',['No','Yes'],c.pain)}
+ <h3>Feeling ill?</h3>${chips('ill',['No','Yes'],c.ill)}
+ <h3>Weather</h3>${chips('weather',WEATHER,c.weather,1)}
+ <h3>How do you feel? (pick any)</h3>${chips('feel',FEEL,c.feel,1)}
+ ${low?`<div class="sheet">Thank you for being honest about how you feel. If you are sad, angry or feeling low, please talk to your coach, a parent or someone you trust. You don't have to carry it alone.</div>`:''}
+ <h3>Anything else? (optional)</h3><textarea id="cnote" rows="2">${esc(c.note)}</textarea>
+ <button class="btn wide" style="margin-top:16px" data-startsess>Start shooting</button></div>`}
+function buildComp(s){const R=[];for(const f of [1,2])for(const d of [10,15]){R.push({k:'b',d,ar:[],wu:true,slot:`Flight ${f} · ${d} m practice`});for(let i=1;i<=3;i++)R.push({k:'b',d,ar:[],wu:false,slot:`Flight ${f} · ${d} m round ${i}`})}
+ if(s.animals)for(const d of DISTS)R.push({k:'a',d,an:null,f:'L',ar:[],wu:false,slot:`Animal round · ${d} m`});return R}
+function vSession(s){const tot=sTotal(s);
+ if(s.kind==='comp'){const groups={};s.rounds.forEach((r,i)=>{const g=r.slot.split(' · ')[0];(groups[g]=groups[g]||[]).push([r,i])});
+  return `<button class="back" data-home>‹ Home</button><div class="card"><h2>${esc(s.title||'Competition')}</h2><p class="mute">${nice(s.date)} · practice rounds don't count towards the total</p>
+  <div class="stats"><div class="stat"><b>${tot}</b><span>of ${sMax(s)}</span></div><div class="stat"><b>${counted(s).filter(r=>r.ar.length).length}</b><span>rounds scored</span></div><div class="stat"><b>${sArrows(s)}</b><span>arrows</span></div></div></div>
+  ${Object.entries(groups).map(([g,rs])=>{const c=rs.filter(([r])=>!r.wu);return `<div class="card"><h2>${esc(g)} <span class="mute">${c.reduce((t,[r])=>t+rTotal(r),0)}/${c.length*50}</span></h2>${rs.map(([r,i])=>`<button class="slot${r.ar.length?' done':''}" data-round="${i}"><span>${esc(r.slot.split(' · ')[1])}${r.k==='a'&&r.an?`<br><span class="mute">${esc(ANIMALS[r.an].n)}, facing ${r.f==='R'?'right':'left'}</span>`:''}${r.ar.length?`<br><span class="mute">${r.ar.join(' · ')}</span>`:''}</span><span class="s">${r.ar.length?rTotal(r):'Score ›'}</span></button>`).join('')}</div>`}).join('')}
+  <button class="btn alt wide" data-finish>Finish competition</button>`}
+ const last=s.rounds[s.rounds.length-1];
+ return `<button class="back" data-home>‹ Home</button><div class="card"><h2>Practice · ${nice(s.date)}</h2>
+ <div class="stats"><div class="stat"><b>${s.rounds.length}</b><span>rounds</span></div><div class="stat"><b>${sArrows(s)}</b><span>arrows</span></div><div class="stat"><b>${fmt1(avgRound([s]))}</b><span>avg round</span></div></div></div>
+ ${last?`<div class="grid2" style="margin-bottom:14px"><button class="btn" data-again>Again: ${esc(last.k==='b'?'Bullseye '+last.d+' m':ANIMALS[last.an].n+' '+last.d+' m')}</button><button class="btn ghost" data-pick>Different target</button></div>`:`<button class="btn wide" style="margin-bottom:14px" data-pick>Choose first target</button>`}
+ ${s.rounds.length?`<div class="card"><h2>Rounds</h2>${s.rounds.map((r,i)=>`<button class="slot done" data-round="${i}"><span>${i+1}. ${esc(rLabel(r))}<br><span class="mute">${r.ar.join(' · ')}</span></span><span class="s">${rTotal(r)}</span></button>`).join('')}</div><button class="btn alt wide" data-finish>Finish practice</button>`:''}`}
+function vPick(){const p=V.pick;const slot=p.slot!=null;
+ return `<button class="back" data-unpick>‹ Back</button><div class="card"><h2>${slot?'Which animal is at '+p.d+' m?':'Choose a target'}</h2>
+ ${slot?'':chips('pk',['Bullseye','Animal'],p.k==='b'?'Bullseye':'Animal')}
+ ${p.k==='b'?`<h3>Distance</h3>${chips('pd',['10','15'],p.d)}`:`
+  <h3>Animal</h3><div class="thumbs">${AKEYS.map(a=>`<button class="thumb${p.an===a?' on':''}" data-pan="${a}" aria-pressed="${p.an===a}"><img src="img/${a}.jpg" alt="" loading="lazy" style="${p.f==='R'?'transform:scaleX(-1)':''}"><span>${ANIMALS[a].n}</span></button>`).join('')}</div>
+  ${slot?'':`<h3>Distance</h3>${chips('pd',DISTS.map(String),p.d)}`}
+  <h3>Facing</h3>${chips('pf',['Left','Right'],p.f==='R'?'Right':'Left')}`}
+ <button class="btn wide" style="margin-top:16px" data-pickgo ${p.k==='a'&&!p.an?'disabled':''}>Start round</button></div>`}
+function parseScores(txt,r){const parts=txt.split(/[^0-9mMxX]+/).filter(Boolean);const ok=valid(r);
+ return parts.map(p=>{const v=/^[mM]$/.test(p)?0:/^[xX]$/.test(p)?10:+p;return{v,bad:!ok.includes(v)}})}
+function vRound(s){const r=V.edit;const aim=D().aims[aimKey(r)];const parsed=parseScores(V.txt||'',r);const good=parsed.length===5&&!parsed.some(p=>p.bad);const tot=parsed.filter(p=>!p.bad).reduce((t,p)=>t+p.v,0);
+ const keys=r.k==='b'?['10','9','8','7','6','5','4','3','2','1','0','⌫']:['10','9','8','7','0','⌫'];
+ return `<button class="back" data-roundback>‹ Back without saving</button>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap"><div><strong>${esc(r.slot||rLabel(r))}</strong>${r.slot?`<br><span class="mute">${esc(rLabel(r))}</span>`:''}</div><div class="big" id="rtot">${tot}<span class="mute">/50</span></div></div>
+ <label for="sc" class="mute">Type your 5 arrow scores, e.g. 8,9,7,8,10 (0 = miss)</label>
+ <input type="text" id="sc" class="scores" value="${esc(V.txt||'')}" autocomplete="off" inputmode="text" placeholder="8,9,7,8,10" style="margin-top:6px">
+ <div class="arrows" id="arws">${arrowBoxes(parsed)}</div>
+ <p class="mute" id="schint" style="margin:0 0 8px">${hint(parsed,r)}</p>
+ <div class="keys">${keys.map(k=>`<button data-key="${k}" ${k==='⌫'?'aria-label="Delete last score"':''}>${k}</button>`).join('')}</div>
+ ${r.slot?`<h3>This round</h3>${chips('wu',['Counts','Practice round'],r.wu?'Practice round':'Counts')}`:''}
+ <button class="btn wide" style="margin-top:14px" id="saveR" data-saveround ${good?'':'disabled'}>Save round</button></div>
+ <div class="card"><h2>Your aiming spot</h2>${targetHTML(r,aim)}${aim?'':`<p class="mute" style="margin:8px 0 0">No spot saved for this target yet. Mark it in Aim spots.</p>`}</div>`}
+function arrowBoxes(parsed){return [0,1,2,3,4].map(i=>{const p=parsed[i];return `<span class="arw${p?(p.bad?' f bad':' f'):''}">${p?p.v:''}</span>`}).join('')}
+function hint(parsed,r){if(parsed.some(p=>p.bad))return r.k==='a'?'Animal scores can only be 10, 9, 8, 7 or 0.':'Scores go from 10 down to 0.';if(parsed.length>5)return 'That is more than 5 arrows.';if(parsed.length<5)return `${5-parsed.length} more to go. An arrow touching a line gets the higher score.`;return 'All five scored. Tap Save round.'}
+function refreshRound(){const r=V.edit;const parsed=parseScores(V.txt||'',r);const good=parsed.length===5&&!parsed.some(p=>p.bad);
+ $('#arws').innerHTML=arrowBoxes(parsed);$('#schint').textContent=hint(parsed,r);$('#rtot').innerHTML=parsed.filter(p=>!p.bad).reduce((t,p)=>t+p.v,0)+'<span class="mute">/50</span>';$('#saveR').disabled=!good}
+
+/* ----- aims ----- */
+function vAims(){const a=V.aim||(V.aim={k:'b',d:10,an:'warthog',f:'L'});const r={k:a.k,d:a.d,an:a.an,f:a.f};const key=aimKey(r);const aims=D().aims;const has=!!aims[key];
+ const countA=Object.keys(aims).filter(k=>k.includes('-')).length;
+ return `<div class="card"><h2>My aiming spots</h2><p class="mute">Choose a target, then tap the picture where you aim. Your spot shows every time you score that target.</p>
+ ${chips('ak',['Bullseye','Animals'],a.k==='b'?'Bullseye':'Animals')}
+ ${a.k==='b'?`<h3>Distance</h3>${chips('ad',['10','15'],a.d)}`:`
+ <h3>Animal</h3><div class="row">${AKEYS.map(x=>`<button class="chip${a.an===x?' on':''}" data-aan="${x}" aria-pressed="${a.an===x}">${ANIMALS[x].n}</button>`).join('')}</div>
+ <h3>Distance</h3>${chips('ad',DISTS.map(String),a.d)}
+ <h3>Facing</h3>${chips('af',['Left','Right'],a.f==='R'?'Right':'Left')}`}
+ <div style="margin-top:14px">${targetHTML(r,aims[key],'at')}</div>
+ <div class="row" style="justify-content:space-between;margin-top:10px"><span class="mute" style="flex:1">${has?'Spot saved: '+esc(rLabel(r))+'. Tap again to move it.':'Tap the target to place your spot.'}</span>${has?`<button class="btn ghost" data-clearaim>Clear</button>`:''}</div>
+ ${a.k==='a'?`<p class="mute">Animal spots saved: ${countA} of 72 (6 animals × 6 distances × 2 directions).</p>`:''}</div>`}
+
+/* ----- progress ----- */
+function vProgress(){const all=sessions().filter(s=>sArrows(s));if(!all.length)return `<div class="card"><h2>Progress</h2><p class="mute">Score your first session and your progress will show here.</p></div>`;
+ const data=[...all].reverse().slice(-16);afterFns.push(()=>drawChart(data));const comps=all.filter(s=>s.kind==='comp');
+ const best=(k,d)=>{let b=null;for(const s of all)for(const r of counted(s))if(r.k===k&&(d==null||r.d===d)&&r.ar.length===5)b=Math.max(b??0,rTotal(r));return b??'–'};
+ return `<div class="card"><h2>Personal bests</h2><div class="stats"><div class="stat"><b>${best('b',10)}</b><span>10 m round</span></div><div class="stat"><b>${best('b',15)}</b><span>15 m round</span></div><div class="stat"><b>${best('a')}</b><span>animal round</span></div></div></div>
+ <div class="card"><h2>Average round score</h2><p class="mute">Per session, last ${data.length} sessions</p><svg id="chart" style="width:100%;height:200px;display:block" role="img" aria-label="Average round score per session"></svg>
+ <div class="row mute" style="font-size:13px;gap:14px"><span style="color:var(--red)">● Bullseye 10 m</span><span style="color:var(--blue)">● Bullseye 15 m</span><span style="color:#b07a00">● Animals</span></div></div>
+ ${condCard(all)}
+ ${comps.length?`<div class="card"><h2>Competitions</h2><ul class="list">${comps.map(sessLi).join('')}</ul></div>`:''}
+ <div class="card"><h2>All sessions</h2><ul class="list">${all.map(sessLi).join('')}</ul></div>`}
+function condCard(all){const rows=[];const add=(l,f)=>{const ss=all.filter(f);const a=avgRound(ss);if(ss.length&&a!=null)rows.push([l,a,ss.length])};
+ add('Ate breakfast',s=>s.cond.breakfast==='Yes');add('No breakfast',s=>s.cond.breakfast==='No');
+ add('Slept well',s=>s.cond.sleep==='Well');add('Slept badly',s=>s.cond.sleep==='Badly');
+ add('High energy',s=>s.cond.energy>=4);add('Low energy',s=>s.cond.energy&&s.cond.energy<=2);
+ add('Feeling good',s=>s.cond.feel.some(f=>GOODF.includes(f)));add('Feeling bad',s=>s.cond.feel.some(f=>!GOODF.includes(f)));
+ add('Windy',s=>s.cond.weather.includes('Windy'));add('Hot',s=>s.cond.weather.includes('Hot'));add('Cold',s=>s.cond.weather.includes('Cold'));
+ if(rows.length<2)return `<div class="card"><h2>What helps you shoot well</h2><p class="mute">After a few sessions with check-ins, you'll see how sleep, food, energy, feelings and weather affect your average round.</p></div>`;
+ return `<div class="card"><h2>What helps you shoot well</h2><p class="mute">Your average round (out of 50) in sessions when you…</p><div class="bars">${rows.map(([l,v,n])=>`<div class="b"><span>${esc(l)} <span class="mute">(${n})</span></span><span class="t"><i style="width:${v*2}%"></i></span><strong>${v.toFixed(1)}</strong></div>`).join('')}</div><p class="mute">The more sessions you log, the clearer the pattern.</p></div>`}
+function drawChart(data){const svg=$('#chart');if(!svg)return;const draw=()=>{const W=svg.clientWidth,H=200,PD=28;if(!W)return;
+ const ser=[['b',10,'var(--red)'],['b',15,'var(--blue)'],['a',0,'#b07a00']].map(([k,d,c])=>({c,pts:data.map((s,i)=>{const rs=counted(s).filter(r=>r.ar.length&&r.k===k&&(k==='a'||r.d===d));return rs.length?[i,rs.reduce((t,r)=>t+rTotal(r),0)/rs.length]:null}).filter(Boolean)}));
+ const x=i=>PD+(data.length<2?(W-PD)/2:i*(W-PD-10)/(data.length-1)),y=v=>H-PD+4-(v/50)*(H-PD-6);
+ let s='';for(const v of [0,10,20,30,40,50])s+=`<line x1="${PD}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${PD-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+ for(const se of ser){if(!se.pts.length)continue;s+=`<polyline fill="none" stroke="${se.c}" stroke-width="2.5" points="${se.pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`+se.pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="${se.c}"/>`).join('')}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s};const ro=new ResizeObserver(draw);ro.observe(svg);draw()}
+
+/* ----- detail ----- */
+function vDetail(){const s=D().sessions.find(x=>x.id===V.did);if(!s){V={view:'progress'};return vProgress()}const c=s.cond;
+ const ct=[c.energy&&('Energy '+c.energy+'/5'),c.sleep&&('Slept '+c.sleep.toLowerCase()),c.breakfast&&(c.breakfast==='Yes'?'Ate breakfast':'No breakfast'),c.water==='No'&&'No water',c.pain==='Yes'&&'Pain or injury',c.ill==='Yes'&&'Feeling ill',...c.weather,...c.feel].filter(Boolean);
+ return `<button class="back" data-nav="progress">‹ Back</button><div class="card"><h2>${esc(s.kind==='comp'?(s.title||'Competition'):'Practice')}</h2><p class="mute">${nice(s.date)} at ${esc(s.t)}</p>
+ <div class="stats"><div class="stat"><b>${sTotal(s)}</b><span>${s.kind==='comp'?'of '+sMax(s):'total'}</span></div><div class="stat"><b>${sArrows(s)}</b><span>arrows</span></div><div class="stat"><b>${fmt1(avgRound([s]))}</b><span>avg round</span></div></div>
+ ${ct.length?`<h3>Conditions</h3><div>${ct.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}</div>`:''}
+ ${c.note?`<p>${esc(c.note)}</p>`:''}${s.reflect?`<h3>Reflection</h3><p>${esc(s.reflect)}</p>`:''}</div>
+ <div class="card"><h2>Rounds</h2>${s.rounds.filter(r=>r.ar.length).map(r=>`<div class="slot done"><span>${esc(r.slot||rLabel(r))}${r.slot?`<br><span class="mute">${esc(rLabel(r))}</span>`:''}<br><span class="mute">${r.ar.join(' · ')}${r.wu?' (practice, not counted)':''}</span></span><span class="s">${rTotal(r)}</span></div>`).join('')||'<p class="mute">No rounds scored.</p>'}</div>
+ <div class="grid2"><button class="btn ghost" data-open="${s.id}">${s.done?'Edit':'Continue'}</button><button class="btn ghost" data-del>Delete</button></div>
+ ${V.confirmDel?`<div class="sheet"><strong>Delete this session for good?</strong><div class="grid2" style="margin-top:8px"><button class="btn" data-delyes>Delete</button><button class="btn ghost" data-delno>Keep it</button></div></div>`:''}`}
+function vFinish(){const s=V.s;const a=avgRound([s]);return `<div class="card"><h2>Well done, ${esc(P().name)}!</h2><p>You shot <strong>${sArrows(s)} arrows</strong>${a!=null?` with an average round of <strong>${a.toFixed(1)}</strong>`:''}${s.kind==='comp'?` and scored <strong>${sTotal(s)} of ${sMax(s)}</strong>`:''}.</p>
+ <h3>Reflect (step 11)</h3><p class="mute">What went well today? What will you work on next time?</p><textarea id="reflect" rows="4">${esc(s.reflect||'')}</textarea>
+ <button class="btn wide" style="margin-top:12px" data-finishsave>Save and finish</button><button class="back" data-unfinish>‹ Back to scoring</button></div>`}
+
+/* ----- month / leaders ----- */
+function vBoard(){const m=monthOf(today());const label=new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'});const me=monthStats();
+ const rows=DB.profiles.map(p=>({p,...monthStats(p.id)}));
+ const list=(title,key,f,filter)=>{const rs=rows.filter(filter||(r=>r.arrows>0)).sort((a,b)=>(b[key]??0)-(a[key]??0));return `<h3>${title}</h3>${rs.length?rs.map((r,i)=>`<div class="rank${r.p.id===DB.active?' me':''}"><b>${i+1}</b><span>${esc(r.p.name)}</span><b>${f(r[key])}</b></div>`).join(''):'<p class="mute">No practice logged yet this month.</p>'}`};
+ return `<div class="card"><h2>${esc(P().name)} · ${esc(label)}</h2>
+ <div class="stats"><div class="stat"><b>${me.n}</b><span>practices</span></div><div class="stat"><b>${me.arrows}</b><span>arrows</span></div><div class="stat"><b>${fmt1(me.avg)}</b><span>avg round</span></div></div>
+ <p class="mute">Send your month to your coach for the club practice leaderboard.</p>
+ <button class="btn wide" data-share>Share my month</button></div>
+ ${DB.profiles.length>1?`<div class="card"><h2>Archers on this phone</h2>${list('Most practices','n',v=>v)}${list('Most arrows shot','arrows',v=>v)}${list('Best average round','avg',fmt1,r=>r.arrows>=30)}<p class="mute">Best average needs at least 30 practice arrows this month.</p></div>`:''}`}
+function monthText(){const p=P();const me=monthStats();const label=new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ return `AGA Archery Coach: ${p.name}, ${label}\nPractice sessions: ${me.n}\nArrows shot: ${me.arrows}\nAverage practice round: ${fmt1(me.avg)} / 50`}
+
+/* ---------- events ---------- */
+function keepText(){const s=V.s;if(!s)return;const t=$('#ctitle');if(t)s.title=t.value;const n=$('#cnote');if(n)s.cond.note=n.value}
+function go(v){V=v;render();scrollTo(0,0)}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button,svg#at');if(!t)return;const d=t.dataset||{};
+ if(t.id==='at'){const a=V.aim;const r={k:a.k,d:a.d,an:a.an,f:a.f};const sp=tSpec(r);const p=svgPoint(t,ev);D().aims[aimKey(r)]={x:+(p.x/sp.w).toFixed(4),y:+(p.y/sp.h).toFixed(4)};persist();render();return}
+ if(d.nav){if(V.s&&V.s.step!=='check'&&V.view==='score')saveSession(V.s);go({view:d.nav,aim:V.aim});return}
+ if('home' in d){go({view:'home'});return}
+ if(d.new){newSession(d.new);return}
+ if(d.open){const s=D().sessions.find(x=>x.id===d.open);if(s){const c=clone(s);c.done=false;go({view:'score',s:c})}return}
+ if(d.detail){go({view:'detail',did:d.detail});return}
+ if(d.chip){const s=V.s;const v=d.v;
+  if(['energy','sleep','breakfast','water','pain','ill','weather','feel','animals'].includes(d.chip)){keepText();if(d.chip==='animals')s.animals=v==='Yes';else if(d.m==='1'){const a=s.cond[d.chip];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}else s.cond[d.chip]=d.chip==='energy'?+v:v;render();return}
+  if(d.chip==='pk'){V.pick.k=v==='Bullseye'?'b':'a';if(V.pick.k==='b'&&![10,15].includes(V.pick.d))V.pick.d=10}
+  if(d.chip==='pd')V.pick.d=+v;if(d.chip==='pf')V.pick.f=v==='Right'?'R':'L';
+  if(d.chip==='wu'){V.edit.wu=v==='Practice round'}
+  if(d.chip==='ak'){V.aim.k=v==='Bullseye'?'b':'a';V.aim.d=10}if(d.chip==='ad')V.aim.d=+v;if(d.chip==='af')V.aim.f=v==='Right'?'R':'L';
+  render();return}
+ if(d.aan){V.aim.an=d.aan;render();return}
+ if('clearaim' in d){const a=V.aim;delete D().aims[aimKey({k:a.k,d:a.d,an:a.an,f:a.f})];persist();render();return}
+ if('startsess' in d){const s=V.s;keepText();if(s.kind==='comp')s.rounds=buildComp(s);s.step='go';saveSession(s);go(V);return}
+ if('pick' in d){V.pick={k:'b',d:10,an:null,f:'L'};render();return}
+ if('unpick' in d){V.pick=null;render();return}
+ if(d.pan){V.pick.an=d.pan;render();return}
+ if('pickgo' in d){const p=V.pick;if(p.slot!=null){const r=clone(V.s.rounds[p.slot]);r.an=p.an;r.f=p.f;V.edit=r;V.ri=p.slot}else{V.edit={k:p.k,d:p.d,an:p.k==='a'?p.an:null,f:p.f,ar:[]};V.ri=-1}V.pick=null;V.txt='';go(V);return}
+ if('again' in d){const l=V.s.rounds.at(-1);V.edit={k:l.k,d:l.d,an:l.an,f:l.f,ar:[]};V.ri=-1;V.txt='';go(V);return}
+ if(d.round!=null&&d.round!==''){const i=+d.round;const r=V.s.rounds[i];if(r.k==='a'&&!r.an){V.pick={k:'a',d:r.d,an:null,f:'L',slot:i};render();return}V.edit=clone(r);V.ri=i;V.txt=r.ar.join(',');go(V);return}
+ if('roundback' in d){V.edit=null;V.txt='';render();return}
+ if(d.key){let x=V.txt||'';if(d.key==='⌫'){x=x.replace(/[\s,]*[^\s,]+[\s,]*$/,'')}else{if(parseScores(x,V.edit).length>=5)return;x=(x.trim()&&!/[\s,]$/.test(x)?x+',':x)+d.key}V.txt=x;const inp=$('#sc');if(inp)inp.value=x;refreshRound();return}
+ if('saveround' in d){const r=V.edit;const parsed=parseScores(V.txt||'',r);if(parsed.length!==5||parsed.some(p=>p.bad))return;r.ar=parsed.map(p=>p.v);
+  if(V.ri===-1)V.s.rounds.push(r);else V.s.rounds[V.ri]=r;V.edit=null;V.txt='';saveSession(V.s);go(V);cheer(r);return}
+ if('finish' in d){V.view='finish';go(V);return}
+ if('unfinish' in d){V.view='score';go(V);return}
+ if('finishsave' in d){const s=V.s;s.reflect=($('#reflect')?.value||'').trim();s.done=true;saveSession(s);go({view:'detail',did:s.id});return}
+ if('del' in d){V.confirmDel=true;render();return}if('delno' in d){V.confirmDel=false;render();return}
+ if('delyes' in d){const ds=D();ds.sessions=ds.sessions.filter(x=>x.id!==V.did);persist();go({view:'progress'});return}
+ if(d.usep){DB.active=d.usep;persist();go({view:'home'});note('Now scoring as '+P().name+'.',3000);return}
+ if('addp' in d){const n=($('#pname').value||'').trim();if(!n||DB.profiles.length>=MAXP)return;const used=DB.profiles.map(p=>p.color);const p={id:newId(),name:n,color:COLORS.find(c=>!used.includes(c))||COLORS[0]};DB.profiles.push(p);DB.data[p.id]={sessions:[],aims:{}};if(!DB.active)DB.active=p.id;persist();render();note(n+' added.',3000);return}
+ if(d.renp){V.renp=d.renp;V.delp=null;render();return}
+ if('renpyes' in d){const n=($('#rname').value||'').trim();const p=DB.profiles.find(x=>x.id===V.renp);if(n&&p)p.name=n;V.renp=null;persist();render();return}
+ if(d.delp){V.delp=d.delp;V.renp=null;render();return}
+ if('delpno' in d){V.delp=null;render();return}
+ if('delpyes' in d){const id=V.delp;DB.profiles=DB.profiles.filter(p=>p.id!==id);delete DB.data[id];if(DB.active===id)DB.active=DB.profiles[0]?.id||null;V.delp=null;persist();render();return}
+ if('backup' in d){const blob=new Blob([JSON.stringify({app:'aga-coach',v:1,saved:new Date().toISOString(),...DB},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aga-archery-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();note('Backup downloaded. Keep the file somewhere safe.',5000);return}
+ if('share' in d){const txt=monthText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);note('Copied. Paste it into a message to your coach.',5000)}catch(e){note(txt)}return}
+});
+function cheer(r){const t=rTotal(r);const past=avgRound(sessions().filter(s=>s.id!==V.s.id));let m;
+ if(t===50)m='A perfect 50! Outstanding shooting.';else if(past!=null&&t>past+2)m=`${t}: above your usual ${past.toFixed(1)}. Great round!`;else if(t>=40)m=`${t}: strong round. Keep that rhythm.`;else m=`${t} saved. Breathe, check your stance and anchor, and go again.`;note(m,5000)}
+document.addEventListener('input',ev=>{if(ev.target.id==='sc'){V.txt=ev.target.value;refreshRound()}if(ev.target.id==='ctitle'||ev.target.id==='cnote')keepText()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='pname')document.querySelector('[data-addp]')?.click();if(ev.key==='Enter'&&ev.target.id==='sc')document.querySelector('[data-saveround]:not(:disabled)')?.click()});
+document.addEventListener('change',ev=>{if(ev.target.id!=='restore')return;const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.profiles||!d.data)throw 0;
+  const ids=new Set(DB.profiles.map(p=>p.id));let added=0;for(const p of d.profiles){if(ids.has(p.id)){const cur=DB.data[p.id];const have=new Set(cur.sessions.map(s=>s.id));for(const s of d.data[p.id]?.sessions||[])if(!have.has(s.id))cur.sessions.push(s);cur.aims={...(d.data[p.id]?.aims||{}),...cur.aims}}else if(DB.profiles.length<MAXP){DB.profiles.push(p);DB.data[p.id]=d.data[p.id]||{sessions:[],aims:{}};added++}}
+  if(!DB.active)DB.active=DB.profiles[0]?.id||null;persist();render();note('Backup restored'+(added?`: ${added} archer(s) added.`:'.'),5000)}catch(e){note('That file is not an AGA Archery Coach backup.',5000)}};rd.readAsText(f)});
+
+/* keep place if the page reloads */
+const h=self.claude?.hot;if(h)h.snapshot(()=>({V:clone(V)}));
+const start=d=>{load();if(d&&d.V&&d.V.view)V=d.V;if(!P()&&DB.profiles[0])DB.active=DB.profiles[0].id;render()};
+h?.ready?h.ready(start):start(h?.data??{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
