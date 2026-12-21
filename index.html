@@ -185,7 +185,7 @@ function bullSVG(){const col=['#fff','#fff','#111','#111','#1d7fd8','#1d7fd8','#
  for(let i=1;i<=10;i++)s+=`<circle cx="50" cy="50" r="${(11-i)*4}" fill="${col[i-1]}" stroke="${i===3||i===4?'#fff':'#222'}" stroke-width="0.25"/>`;
  return s+'<path d="M49 50h2M50 49v2" stroke="#222" stroke-width="0.3"/>'}
 function targetHTML(r,aim,id){const sp=tSpec(r);const u=sp.k==='b'?1:7.5;
- let s=sp.k==='b'?bullSVG():`<g ${sp.f==='R'?`transform="translate(${sp.w},0) scale(-1,1)"`:''}><image href="img/${sp.an}.jpg" width="${sp.w}" height="${sp.h}"/></g>`;
+ let s=sp.k==='b'?bullSVG():`<g ${sp.f==='R'?`transform="translate(${sp.w},0) scale(-1,1)"`:''}><image href="${sp.an}.jpg" width="${sp.w}" height="${sp.h}"/></g>`;
  if(aim){const x=aim.x*sp.w,y=aim.y*sp.h,R=2.6*u;s+=`<g stroke="#00e1ff" stroke-width="${0.8*u}" fill="none"><circle cx="${x}" cy="${y}" r="${R}"/><path d="M${x-R*1.8} ${y}h${R}M${x+R*.8} ${y}h${R}M${x} ${y-R*1.8}v${R}M${x} ${y+R*.8}v${R}"/></g><g stroke="#000" stroke-width="${0.25*u}" fill="none" opacity=".6"><circle cx="${x}" cy="${y}" r="${R+0.5*u}"/></g><circle cx="${x}" cy="${y}" r="${0.55*u}" fill="#00e1ff"/>`}
  return `<div class="tgt"><svg ${id?`id="${id}"`:''} viewBox="0 0 ${sp.w} ${sp.h}" role="img" aria-label="${esc(rLabel(r))}${aim?' with your aiming spot':''}">${s}</svg></div>`}
 function svgPoint(svg,ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
@@ -275,7 +275,7 @@ function vPick(){const p=V.pick;const slot=p.slot!=null;
  return `<button class="back" data-unpick>‹ Back</button><div class="card"><h2>${slot?'Which animal is at '+p.d+' m?':'Choose a target'}</h2>
  ${slot?'':chips('pk',['Bullseye','Animal'],p.k==='b'?'Bullseye':'Animal')}
  ${p.k==='b'?`<h3>Distance</h3>${chips('pd',['10','15'],p.d)}`:`
-  <h3>Animal</h3><div class="thumbs">${AKEYS.map(a=>`<button class="thumb${p.an===a?' on':''}" data-pan="${a}" aria-pressed="${p.an===a}"><img src="img/${a}.jpg" alt="" loading="lazy" style="${p.f==='R'?'transform:scaleX(-1)':''}"><span>${ANIMALS[a].n}</span></button>`).join('')}</div>
+  <h3>Animal</h3><div class="thumbs">${AKEYS.map(a=>`<button class="thumb${p.an===a?' on':''}" data-pan="${a}" aria-pressed="${p.an===a}"><img src="${a}.jpg" alt="" loading="lazy" style="${p.f==='R'?'transform:scaleX(-1)':''}"><span>${ANIMALS[a].n}</span></button>`).join('')}</div>
   ${slot?'':`<h3>Distance</h3>${chips('pd',DISTS.map(String),p.d)}`}
   <h3>Facing</h3>${chips('pf',['Left','Right'],p.f==='R'?'Right':'Left')}`}
  <button class="btn wide" style="margin-top:16px" data-pickgo ${p.k==='a'&&!p.an?'disabled':''}>Start round</button></div>`}
